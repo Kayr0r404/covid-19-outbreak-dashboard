@@ -1,5 +1,4 @@
-// Dependency-free SVG line chart.
-// Renders a single metric (default: confirmed cases) over time for one country.
+
 function LineChart({
   data,
   valueKey = 'confirmed',
