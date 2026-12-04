@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 import LineChart from './LineChart';
+import BarChart from './BarChart';
+import MetricCards from './MetricCards';
+import {
+  getDailyNewCases,
+  getLatestMetrics,
+  sortByDate,
+} from './metrics';
 
-// The JSON data lives in `data/` and is served in the browser from `public/data/`.
 const DATA_URL = `${process.env.PUBLIC_URL}/data/covid-19.json`;
 
 function App() {
@@ -11,7 +17,6 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Week 1 (Day 1-3): Setup & Data Loading — load JSON in the browser.
   useEffect(() => {
     let cancelled = false;
 
@@ -63,6 +68,19 @@ function App() {
   const activeCountry =
     countries.find((c) => c.country === selectedCountry) ?? countries[0];
 
+  const sortedData = activeCountry ? sortByDate(activeCountry.data) : [];
+  const metrics = getLatestMetrics(activeCountry);
+
+  // Daily new confirmed cases, calculated from cumulative data.
+  // Sparse datasets are not expanded with invented missing days.
+  const dailyNewCases = getDailyNewCases(sortedData).map((point) => ({
+    label: point.date,
+    value: point.dailyNewCases,
+    newCases: point.newCases,
+    previousDate: point.previousDate,
+    daysSincePreviousRecordedDate: point.daysSincePreviousRecordedDate,
+  }));
+
   function handleCountryChange(event) {
     const country = event.target.value;
     setSelectedCountry(country);
@@ -88,7 +106,6 @@ function App() {
               {covidData.period ? ` · Period: ${covidData.period}` : ''}
             </p>
 
-            {/* Country selector */}
             <div className="controls">
               <label htmlFor="country-selector">Country</label>
               <select
@@ -104,16 +121,35 @@ function App() {
               </select>
             </div>
 
-            {/* Week 1 (Day 4-5): Charts — line chart of confirmed cases */}
             {activeCountry && (
-              <section className="chart-section">
-                <h2>Confirmed cases — {activeCountry.country}</h2>
-                <LineChart
-                  data={activeCountry.data}
-                  valueKey="confirmed"
-                  label="Confirmed cases"
-                />
-              </section>
+              <>
+                <MetricCards metrics={metrics} />
+
+                <div className="chart-grid">
+                  <section className="chart-section">
+                    <h2>Cumulative trends : {activeCountry.country}</h2>
+                    <LineChart
+                      data={sortedData}
+                      label={`Cumulative trends for ${activeCountry.country}`}
+                    />
+                  </section>
+
+                  <section className="chart-section">
+                    <h2>Daily new cases : {activeCountry.country}</h2>
+                    <BarChart
+                      data={dailyNewCases}
+                      label={`Daily new confirmed cases for ${activeCountry.country}`}
+                      name="Daily new confirmed cases"
+                      fill="#457b9d"
+                    />
+                    <p className="chart-note">
+                      Bar = new confirmed cases ÷ calendar days since previous recorded date.
+                      Missing dates are not invented; first recorded date has no bar.
+                    </p>
+                  </section>
+                </div>
+
+              </>
             )}
           </>
         )}
