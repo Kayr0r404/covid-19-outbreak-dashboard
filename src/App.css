@@ -1,38 +1,240 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 .App {
   text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #1d3557;
+  min-height: 100vh;
 }
 
 .App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
+  background-color: #1d3557;
+  padding: clamp(0.75rem, 3vw, 1.25rem);
   color: white;
 }
 
-.App-link {
-  color: #61dafb;
+.App-header h1 {
+  margin: 0;
+  font-size: clamp(1.15rem, 4vw, 1.6rem);
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
+.App-main {
+  padding: clamp(1rem, 3vw, 2rem);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.data-source {
+  color: #555;
+  font-size: 0.9rem;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  max-width: 100%;
+}
+
+.controls label {
+  font-weight: 600;
+}
+
+.controls select {
+  padding: 0.45rem 0.6rem;
+  font-size: 1rem;
+  border: 1px solid #adb5bd;
+  border-radius: 4px;
+  background: white;
+  max-width: 100%;
+}
+
+/* Week 2: metric cards */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.metric-card {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: left;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.metric-card-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  color: #495057;
+}
+
+.metric-card-value {
+  margin: 0.1rem 0;
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  font-weight: 700;
+}
+
+.metric-card--confirmed .metric-card-value {
+  color: #457b9d;
+}
+
+.metric-card--deaths .metric-card-value {
+  color: #e63946;
+}
+
+.metric-card--recovered .metric-card-value {
+  color: #2a9d8f;
+}
+
+.metric-card-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: #777;
+}
+
+.metric-card-latest {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: #555;
+}
+
+/*charts grid */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.chart-section {
+  min-width: 0;
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.chart-section h2 {
+  font-size: clamp(1rem, 2.5vw, 1.15rem);
+  margin: 0 0 0.75rem;
+}
+
+.line-chart,
+.bar-chart {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  background: white;
+}
+
+.line-chart-empty,
+.bar-chart-empty {
+  color: #777;
+}
+
+/*responsive design */
+@media (max-width: 768px) {
+  .chart-grid {
+    grid-template-columns: 1fr;
   }
-  to {
-    transform: rotate(360deg);
+
+  .metric-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   }
+}
+
+@media (max-width: 480px) {
+  .App-main {
+    padding: 0.75rem;
+  }
+
+  .controls {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .controls select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric-card--active .metric-card-value {
+  color: #1d3557;
+}
+
+.chart-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: #666;
+  text-align: left;
+}
+
+.insights {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+.insights h2 {
+  font-size: clamp(1rem, 2.5vw, 1.15rem);
+  margin: 0 0 0.75rem;
+}
+
+.insights li {
+  margin-bottom: 0.4rem;
+}
+
+/* Legend outside the graph box */
+.chart-figure {
+  width: 100%;
+  min-width: 0;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.75rem;
+  padding: 0.25rem 0;
+  font-size: 0.85rem;
+  color: #1d3557;
+}
+
+.chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chart-legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  flex: 0 0 auto;
 }

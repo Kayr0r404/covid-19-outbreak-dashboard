@@ -1,70 +1,131 @@
-# Getting Started with Create React App
+# COVID-19 Early Outbreak Dashboard (February–March 2020)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React app created with [Create React App](https://github.com/facebook/create-react-app).
 
-## Available Scripts
+A clean, functional dashboard for a public health research group to understand the early COVID-19 outbreak phase. It loads `covid-19.json`, lets you select a country, and shows key metrics plus interactive charts. No login.
 
-In the project directory, you can run:
+## Run / start the project
 
-### `npm start`
+**Prerequisites:** [Node.js](https://nodejs.org/) (LTS) and npm.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```bash
+# install dependencies
+npm install
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+# start the app in development mode
+npm start
+```
 
-### `npm test`
+Open [http://localhost:3000](http://localhost:3000). The page reloads when you make changes.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+If port `3000` is busy:
 
-### `npm run build`
+```bash
+PORT=3001 npm start
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Build
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```bash
+npm run build
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Creates an optimized production build in `build/`. Serve it with any static server, e.g. `npx serve -s build`.
 
-### `npm run eject`
+## Countries
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+The selector is populated from `countries` in the JSON. The bundled dataset includes **China, Italy, South Korea, United States, South Africa**. Selecting a country updates **all** metric cards, both charts, and insights.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Key metrics (selected country)
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Metric cards use the **latest valid recorded point** after sorting chronologically:
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+- **Latest confirmed cases** — `confirmed`
+- **Latest deaths** — `deaths`
+- **Latest recoveries** — `recovered`
+- **Current active cases** — `max(0, confirmed − deaths − recovered)`
 
-## Learn More
+Missing/non-numeric values are treated as `0` for totals, and invalid dates are not used for ordering. If a country has no data, cards render `0`, not an error.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Charts
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Cumulative trends — line chart
 
-### Code Splitting
+One responsive line chart shows, over time for the selected country:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+- **Confirmed cases (cumulative)** — `confirmed`
+- **Deaths (cumulative)** — `deaths`
+- **Recoveries (cumulative)** — `recovered`
 
-### Analyzing the Bundle Size
+Points are sorted by `date`. Missing numeric values become gaps (`connectNulls={false}`); invalid dates are skipped. **Missing dates are not invented.**
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+### Daily new cases — bar chart
 
-### Making a Progressive Web App
+A responsive bar chart shows **new confirmed cases per day**, calculated from **cumulative** `confirmed` data.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+For consecutive valid recorded points `t-1` and `t`:
 
-### Advanced Configuration
+```text
+newCases                     = max(0, confirmed[t] - confirmed[t-1])
+daysSincePreviousRecordedDate = calendar days between t-1.date and t.date   (min 1)
+dailyNewCases                = newCases / daysSincePreviousRecordedDate
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+- If the source data is already **daily and complete**, `dailyNewCases == newCases`.
+- The bundled `covid-19.json` is **sparse** (not every calendar day). We do **not** invent data for missing days. The bar is an **average daily new cases over the gap** between recorded points; `newCases`, `previousDate`, and `daysSincePreviousRecordedDate` are also computed for inspection/tooltips.
+- The **first recorded point** has no previous value → no bar.
+- Invalid dates and rows with missing/non-numeric `confirmed` are skipped.
+- A cumulative decrease is clamped to `newCases = 0`.
+- No negative daily new cases.
 
-### Deployment
+### Chart library
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Uses **[Recharts](https://recharts.org/)** (`recharts`), a React-friendly SVG charting library. Chosen because it is React-native, responsive (`ResponsiveContainer`), supports multiple line series + bars, and has no separate canvas rendering or global setup. The project still loads data itself and performs calculations in `src/metrics.js`; Recharts only renders.
 
-### `npm run build` fails to minify
+## Insights
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+`src/Insights.js` renders data-derived, non-hard-coded insights for the selected country, e.g. peak cumulative confirmed in this dataset, highest daily new confirmed, peak cumulative deaths, and first recorded date. It does not claim facts not present in the data.
+
+## Data
+
+- **Source file:** `data/covid-19.json`
+- **Browser copy served by Create React App:** `public/data/covid-19.json`, fetched at `/data/covid-19.json`.
+- Keep both files in sync when editing data.
+- Shape:
+
+```json
+{
+  "source": "COVID-19 Data Repository by Johns Hopkins CSSE",
+  "period": "2020-02-01 to2020-03-31",
+  "countries": [
+    {
+      "country": "China",
+      "code": "CN",
+      "data": [
+        { "date": "2020-02-01", "confirmed": 14380, "deaths": 304, "recovered": 331 }
+      ]
+    }
+  ]
+}
+```
+
+## Responsive design
+
+- `ResponsiveContainer` charts + `max-width:100%`.
+- `auto-fit` metric/chart grids; charts collapse to one column on small screens.
+- `@media (max-width: 768px)` and `@media (max-width: 480px)`.
+- Works on desktop and tablet; no horizontal layout requirement.
+
+## Testing
+
+```bash
+# run tests once (CI mode)
+CI=true npm test -- --watchAll=false
+
+# watch mode
+npm test
+```
+
+Jest + React Testing Library + jest-dom (Create React App). Tests cover data loading, selector, all metric cards, both charts, active cases, daily-new-case calculations, missing dates/values, real bundled data, and non-crashing rendering.
+
+**Testing evidence:** `TESTING.md`, `docs/testing-evidence/`.
