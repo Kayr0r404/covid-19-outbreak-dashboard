@@ -52,7 +52,7 @@ function BarChart({
               tickFormatter={(value) => formatNumber(value)}
               tick={{ fontSize: 12 }}
               width={88}
-              label={{ value: yAxisLabel ?? name, angle: -90, position: 'insideLeft', offset: 12 }}
+              label={{ value: yAxisLabel ?? name, angle: -90, position: 'insideLeft', offset: 12, dy: 72 }}
             />
             <Tooltip
               formatter={(value) => formatNumber(value)}

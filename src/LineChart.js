@@ -10,9 +10,9 @@ import {
 import { formatNumber, hasFiniteNumber, sortByDate } from './metrics';
 
 const LEGEND_ITEMS = [
-  { key: 'confirmed', label: 'Confirmed cases (cumulative)', color: '#457b9d' },
-  { key: 'deaths', label: 'Deaths (cumulative)', color: '#e63946' },
-  { key: 'recovered', label: 'Recoveries (cumulative)', color: '#2a9d8f' },
+  { key: 'confirmed', label: 'Confirmed cases', color: '#457b9d' },
+  { key: 'deaths', label: 'Deaths', color: '#e63946' },
+  { key: 'recovered', label: 'Recoveries', color: '#2a9d8f' },
 ];
 
 

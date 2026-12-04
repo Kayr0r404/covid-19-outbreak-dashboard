@@ -4,7 +4,7 @@ import {
   getLatestMetrics,
   sortByDate,
 } from './metrics';
-import covidData from '../data/covid-19.json';
+import covidData from '../public/data/covid-19.json';
 
 test('active cases = confirmed - deaths - recovered, clamped at 0', () => {
   expect(getActiveCases({ confirmed: 100, deaths: 10, recovered: 20 })).toBe(70);

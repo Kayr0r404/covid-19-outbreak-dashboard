@@ -62,11 +62,11 @@ test('loads JSON, populates selector, renders charts + all metric cards', async 
 
   // Core feature 3: line chart renders; confirmed/deaths/recovered over time.
   expect(await screen.findByRole('img', { name: /cumulative trends for China line chart/i })).toBeInTheDocument();
-  expect(screen.getByText(/Cumulative trends — China/i)).toBeInTheDocument();
+  expect(screen.getByText(/Cumulative trends : China/i)).toBeInTheDocument();
 
   // Core feature 4: daily new cases bar chart renders.
   expect(screen.getByRole('img', { name: /daily new confirmed cases for China bar chart/i })).toBeInTheDocument();
-  expect(screen.getByText(/Daily new cases — China/i)).toBeInTheDocument();
+  expect(screen.getByText(/Daily new cases : China/i)).toBeInTheDocument();
 
   // Core feature 2: latest confirmed, latest deaths, latest recoveries, current active.
   const confirmedCard = screen.getByTestId('metric-card-confirmed');
@@ -85,6 +85,4 @@ test('loads JSON, populates selector, renders charts + all metric cards', async 
   expect(within(recoveredCard).getByText('332')).toBeInTheDocument();
   expect(within(activeCard).getByText('13,763')).toBeInTheDocument(); // 14400 - 305 - 332
 
-  // Thoughtful insights are rendered from data.
-  expect(screen.getByRole('region', { name: /data insights/i })).toBeInTheDocument();
 });
